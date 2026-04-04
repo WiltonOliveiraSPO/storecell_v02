@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+	<head>
+		<!-- Metadados basicos para responsividade e codificacao. -->
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<!-- Titulo e favicon da pagina. -->
+		<title>Storecell - Ordens de Serviço</title>
+		<link rel="icon" type="image/png" href="/img/iphone.png" />
+
+		<!-- Folha de estilos especifica de ordens. -->
+		<link rel="stylesheet" href="/css/ordens.css" />
+	</head>
+	<body>
+		<!-- Barra superior com o menu principal. -->
+		<header class="topbar">
+			<nav class="menu">
+				<a class="menu-item" href="/clientes">👥 Clientes</a>
+				<a class="menu-item" href="/produtos">📦 Produtos</a>
+				<a class="menu-item" href="/vendas">🧾 Vendas</a>
+				<a class="menu-item" href="/ordens">🛠️ Ordem de Serviço</a>
+				<a class="menu-item" href="#">📊 Relatórios</a>
+				<a class="menu-item" href="#">🔎 Consultas</a>
+			</nav>
+		</header>
+
+		<!-- Conteudo principal com formulario. -->
+		<main class="page">
+			<section class="card">
+				<h1>Ordens de Serviço</h1>
+
+				<!-- Mensagens de retorno do backend. -->
+				<div class="feedback">
+					<p class="success" th:if="${mensagem}" th:text="${mensagem}"></p>
+					<p class="error" th:if="${erro}" th:text="${erro}"></p>
+				</div>
+
+				<!-- Acoes do cadastro: CRUD acima e navegacao abaixo. -->
+				<div class="actions">
+					<div class="crud">
+						<a class="btn secondary" href="/">🏠 Voltar</a>
+						<a class="btn" href="/ordens/novo">➕ Novo</a>
+						<button class="btn" type="submit" form="ordem-form">💾 Salvar</button>
+						<form
+							method="post"
+							th:if="${ordemForm.ordemId != null}"
+							th:action="@{/ordens/{id}/excluir(id=${ordemForm.ordemId})}"
+						>
+							<button class="btn danger" type="submit">🗑️ Excluir</button>
+						</form>
+						<a
+							class="btn"
+							th:if="${ordemForm.ordemId != null}"
+							th:href="@{/ordens/{id}/pdf(id=${ordemForm.ordemId})}"
+							target="_blank"
+							rel="noopener noreferrer"
+						>🖨️ PDF OS</a>
+					</div>
+					<div class="nav">
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/ordens(index=0)}"
+						>⏮️ Primeiro</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/ordens(index=${currentIndex - 1})}"
+						>◀️ Anterior</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/ordens(index=${currentIndex + 1})}"
+						>▶️ Próximo</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/ordens(index=${lastIndex})}"
+						>⏭️ Último</a>
+					</div>
+				</div>
+
+				<!-- Formulario de cadastro/edicao da ordem. -->
+				<form class="form" id="ordem-form" method="post" action="/ordens">
+					<input type="hidden" name="ordemId" th:value="${ordemForm.ordemId}" />
+
+					<label>
+						<span>Cliente</span>
+						<select name="clienteId" required>
+							<option value="" disabled th:selected="${ordemForm.cliente == null}">
+								Selecione o cliente
+							</option>
+							<option
+								th:each="cliente : ${clientes}"
+								th:value="${cliente.clienteId}"
+								th:text="${cliente.clienteId + ' - ' + cliente.nome}"
+								th:selected="${ordemForm.cliente != null && ordemForm.cliente.clienteId == cliente.clienteId}"
+							></option>
+						</select>
+					</label>
+
+					<label>
+						<span>Serviços</span>
+						<div class="itens">
+							<div
+								class="item-row"
+								th:each="item, iterStat : ${ordemItens}"
+							>
+								<select name="servicoId" required>
+									<option value="" disabled th:selected="${ordemForm.itens == null || #lists.isEmpty(ordemForm.itens)}">
+										Selecione o serviço
+									</option>
+									<option
+										th:each="servico : ${servicos}"
+										th:value="${servico.servicoId}"
+										th:text="${servico.servicoId + ' - ' + servico.nome}"
+										th:attr="data-valor=${servico.valor}"
+										th:selected="${ordemForm.itens != null && !#lists.isEmpty(ordemForm.itens) ? item.servico.servicoId == servico.servicoId : false}"
+									></option>
+								</select>
+								<input
+									type="number"
+									name="quantidade"
+									min="1"
+									th:value="${ordemForm.itens != null && !#lists.isEmpty(ordemForm.itens) ? item.quantidade : 1}"
+									required
+								/>
+								<input type="text" class="subtotal" value="R$ 0,00" readonly />
+								<button type="button" class="btn danger small remove-item">➖ Remover</button>
+							</div>
+						</div>
+						<button type="button" class="btn secondary small add-item">➕ Adicionar serviço</button>
+					</label>
+
+					<label>
+						<span>Status</span>
+						<select name="status" required>
+							<option
+								th:each="status : ${statusList}"
+								th:value="${status}"
+								th:text="${status.descricao}"
+								th:selected="${ordemForm.status != null && ordemForm.status == status}"
+							></option>
+						</select>
+					</label>
+
+					<label>
+						<span>Modelo do Dispositivo</span>
+						<input type="text" name="dispositivoModelo" th:value="${ordemForm.dispositivoModelo}" required />
+					</label>
+
+					<label>
+						<span>Problema Relatado</span>
+						<textarea name="problemaRelatado" rows="3" th:text="${ordemForm.problemaRelatado}"></textarea>
+					</label>
+
+					<label>
+						<span>Previsão de Entrega</span>
+						<input type="date" name="dataPrevisaoEntrega" th:value="${ordemForm.dataPrevisaoEntrega}" />
+					</label>
+
+					<label>
+						<span>Observações</span>
+						<textarea name="observacoes" rows="3" th:text="${ordemForm.observacoes}"></textarea>
+					</label>
+
+					<label>
+						<span>Desconto</span>
+						<input type="number" step="0.01" name="desconto" />
+					</label>
+
+					<label>
+						<span>Valor Total</span>
+						<input type="text" id="valor-total-ordem" th:value="${ordemForm.valorTotal}" readonly />
+					</label>
+				</form>
+			</section>
+		</main>
+
+		<script src="/js/ordens.js"></script>
+	</body>
+</html>

@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+	<head>
+		<!-- Metadados basicos para responsividade e codificacao. -->
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<!-- Titulo e favicon da pagina. -->
+		<title>Storecell - Vendas</title>
+		<link rel="icon" type="image/png" href="/img/iphone.png" />
+
+		<!-- Folha de estilos especifica de vendas. -->
+		<link rel="stylesheet" href="/css/vendas.css" />
+	</head>
+	<body>
+		<!-- Barra superior com o menu principal. -->
+		<header class="topbar">
+			<nav class="menu">
+				<a class="menu-item" href="/clientes">👥 Clientes</a>
+				<a class="menu-item" href="/produtos">📦 Produtos</a>
+				<a class="menu-item" href="/vendas">🧾 Vendas</a>
+				<a class="menu-item" href="/ordens">🛠️ Ordem de Serviço</a>
+				<a class="menu-item" href="#">📊 Relatórios</a>
+				<a class="menu-item" href="#">🔎 Consultas</a>
+			</nav>
+		</header>
+
+		<!-- Conteudo principal com formulario. -->
+		<main class="page">
+			<section class="card">
+				<h1>Cadastro de Vendas</h1>
+
+				<!-- Mensagens de retorno do backend. -->
+				<div class="feedback">
+					<p class="success" th:if="${mensagem}" th:text="${mensagem}"></p>
+					<p class="error" th:if="${erro}" th:text="${erro}"></p>
+				</div>
+
+				<!-- Acoes do cadastro: CRUD acima e navegacao abaixo. -->
+				<div class="actions">
+					<div class="crud">
+						<a class="btn secondary" href="/">🏠 Voltar</a>
+						<a class="btn" href="/vendas/novo">➕ Novo</a>
+						<button class="btn" type="submit" form="venda-form">💾 Salvar</button>
+						<form
+							method="post"
+							th:if="${vendaForm.vendaId != null}"
+							th:action="@{/vendas/{id}/excluir(id=${vendaForm.vendaId})}"
+						>
+							<button class="btn danger" type="submit">🗑️ Excluir</button>
+						</form>
+						<a
+							class="btn"
+							th:if="${vendaForm.vendaId != null}"
+							th:href="@{/vendas/{id}/nota(id=${vendaForm.vendaId})}"
+							target="_blank"
+							rel="noopener noreferrer"
+						>🧾 Nota Fiscal</a>
+					</div>
+					<div class="nav">
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/vendas(index=0)}"
+						>⏮️ Primeiro</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/vendas(index=${currentIndex - 1})}"
+						>◀️ Anterior</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/vendas(index=${currentIndex + 1})}"
+						>▶️ Próximo</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/vendas(index=${lastIndex})}"
+						>⏭️ Último</a>
+					</div>
+				</div>
+
+				<!-- Formulario de cadastro/edicao da venda. -->
+				<form class="form" id="venda-form" method="post" action="/vendas">
+					<input type="hidden" name="vendaId" th:value="${vendaForm.vendaId}" />
+
+					<label>
+						<span>Cliente</span>
+						<select name="clienteId" required>
+							<option value="" disabled th:selected="${vendaForm.cliente == null}">
+								Selecione o cliente
+							</option>
+							<option
+								th:each="cliente : ${clientes}"
+								th:value="${cliente.clienteId}"
+								th:text="${cliente.clienteId + ' - ' + cliente.nome}"
+								th:selected="${vendaForm.cliente != null && vendaForm.cliente.clienteId == cliente.clienteId}"
+							></option>
+						</select>
+					</label>
+
+					<label>
+						<span>Produto</span>
+						<div class="itens">
+							<div
+								class="item-row"
+								th:each="item, iterStat : ${#lists.isEmpty(vendaForm.itens) ? {0} : vendaForm.itens}"
+							>
+								<select name="produtoId" required>
+									<option value="" disabled th:selected="${vendaForm.itens == null || #lists.isEmpty(vendaForm.itens)}">
+										Selecione o produto
+									</option>
+									<option
+										th:each="produto : ${produtos}"
+										th:value="${produto.produtoId}"
+										th:text="${produto.produtoId + ' - ' + produto.nome}"
+										th:attr="data-preco=${produto.precoVenda},data-estoque=${produto.quantidadeEstoque}"
+										th:selected="${vendaForm.itens != null && !#lists.isEmpty(vendaForm.itens) ? item.produto.produtoId == produto.produtoId : false}"
+									></option>
+								</select>
+								<input
+									type="number"
+									name="quantidade"
+									min="1"
+									th:value="${vendaForm.itens != null && !#lists.isEmpty(vendaForm.itens) ? item.quantidade : 1}"
+									required
+								/>
+								<input type="text" class="subtotal" value="R$ 0,00" readonly />
+								<button type="button" class="btn danger small remove-item">➖ Remover</button>
+								<p class="estoque-aviso"></p>
+							</div>
+						</div>
+						<button type="button" class="btn secondary small add-item">➕ Adicionar item</button>
+					</label>
+
+					<label>
+						<span>Desconto</span>
+						<input type="number" step="0.01" name="desconto" th:value="${vendaForm.desconto}" />
+					</label>
+
+					<label>
+						<span>Método de Pagamento</span>
+						<select name="metodoPagamento" required>
+							<option value="" disabled th:selected="${vendaForm.metodoPagamento == null}">
+								Selecione o método
+							</option>
+							<option value="Cartão" th:selected="${vendaForm.metodoPagamento == 'Cartão'}">Cartão</option>
+							<option value="Dinheiro" th:selected="${vendaForm.metodoPagamento == 'Dinheiro'}">Dinheiro</option>
+							<option value="PIX" th:selected="${vendaForm.metodoPagamento == 'PIX'}">PIX</option>
+						</select>
+					</label>
+
+					<label>
+						<span>Chave NFe</span>
+						<input
+							type="text"
+							name="chaveNfe"
+							maxlength="44"
+							placeholder="Chave de 44 dígitos"
+							th:value="${vendaForm.chaveNfe}"
+						/>
+					</label>
+
+					<label>
+						<span>Valor Total</span>
+						<input type="text" id="valor-total" th:value="${vendaForm.valorTotal}" readonly />
+					</label>
+				</form>
+
+				<!-- QR Code de consulta da nota fiscal. -->
+				<div class="qr" th:if="${vendaForm.vendaId != null}">
+					<p>QR Code para consulta da nota fiscal:</p>
+					<img th:src="@{/vendas/{id}/qr(id=${vendaForm.vendaId})}" alt="QR Code NFe" />
+				</div>
+			</section>
+		</main>
+		<script src="/js/vendas.js"></script>
+	</body>
+</html>

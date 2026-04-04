@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+	<head>
+		<!-- Metadados basicos para responsividade e codificacao. -->
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<!-- Titulo e favicon da pagina. -->
+		<title>Storecell - Nota Fiscal</title>
+		<link rel="icon" type="image/png" href="/img/iphone.png" />
+
+		<!-- Estilos simples para a nota fiscal. -->
+		<link rel="stylesheet" href="/css/nota-fiscal.css" />
+	</head>
+	<body>
+		<!-- Conteudo principal da nota fiscal (formato bobina termica). -->
+		<main class="nota">
+			<header class="empresa">
+				<h1>Storecell</h1>
+				<p>Rua Exemplo, 123 - Centro</p>
+				<p>São Paulo - SP</p>
+				<p>Telefone: (11) 0000-0000</p>
+				<p>CNPJ: 00.000.000/0001-00</p>
+			</header>
+
+			<div class="divider">----------------------------------------</div>
+
+			<section class="venda">
+				<p th:text="'Venda #' + ${venda.vendaId}"></p>
+				<p th:text="${venda.dataVenda != null ? #temporals.format(venda.dataVenda, 'yyyy-MM-dd HH:mm') : ''}"></p>
+				<p th:text="${venda.cliente != null ? 'Cliente: ' + venda.cliente.clienteId + ' - ' + venda.cliente.nome : ''}"></p>
+				<p th:text="${'Pagamento: ' + venda.metodoPagamento}"></p>
+			</section>
+
+			<div class="divider">----------------------------------------</div>
+
+			<section class="itens">
+				<p class="label">Itens</p>
+				<div th:each="itemVenda : ${venda.itens}">
+					<p th:text="${itemVenda.produto.nome}"></p>
+					<p th:text="${'Qtd: ' + itemVenda.quantidade}"></p>
+					<p th:text="${'Unit: R$ ' + itemVenda.precoUnitario}"></p>
+					<div class="divider">----------------------------------------</div>
+				</div>
+			</section>
+
+			<div class="divider">----------------------------------------</div>
+
+			<section class="totais">
+				<p th:text="${'Desconto: R$ ' + (venda.desconto != null ? venda.desconto : 0)}"></p>
+				<p class="total" th:text="${'TOTAL: R$ ' + venda.valorTotal}"></p>
+			</section>
+
+			<div class="divider">----------------------------------------</div>
+
+			<section class="chave" th:if="${venda.chaveNfe != null}">
+				<p>Chave NFe:</p>
+				<p th:text="${venda.chaveNfe}"></p>
+				<img th:src="@{/vendas/{id}/barcode(id=${venda.vendaId})}" alt="Código de Barras NFe" />
+			</section>
+
+			<div class="divider">----------------------------------------</div>
+
+			<section class="qr">
+				<p>QR Code para consulta:</p>
+				<img th:src="@{/vendas/{id}/qr(id=${venda.vendaId})}" alt="QR Code NFe" />
+			</section>
+		</main>
+	</body>
+</html>

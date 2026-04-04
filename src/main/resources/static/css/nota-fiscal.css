@@ -1,0 +1,109 @@
+/* Estilos para a nota fiscal em tema claro. */
+:root {
+	--bg-color: #f7f7f9;
+	--surface-color: #ffffff;
+	--text-color: #1f2933;
+	--shadow-color: rgba(15, 23, 42, 0.08);
+	--border-color: #e2e8f0;
+}
+
+/* Reset basico para evitar diferencas entre navegadores. */
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+/* Fundo claro e tipografia base com cara de cupom termico. */
+body {
+	font-family: "Courier New", Courier, monospace;
+	background: var(--bg-color);
+	color: var(--text-color);
+	min-height: 100vh;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+/* Caixa principal da nota no tamanho aproximado de bobina termica. */
+.nota {
+	background: var(--surface-color);
+	border-radius: 16px;
+	box-shadow: 0 10px 30px var(--shadow-color);
+	padding: 16px;
+	max-width: 320px;
+	width: 100%;
+	display: flex;
+	flex-direction: column;
+	gap: 18px;
+	border: 1px solid var(--border-color);
+}
+
+/* Cabecalho com dados da empresa. */
+.empresa {
+	text-align: center;
+	display: grid;
+	gap: 4px;
+}
+
+.empresa h1 {
+	font-size: 1.2rem;
+	letter-spacing: 1px;
+}
+
+/* Seções da nota. */
+.nota section {
+	display: grid;
+	gap: 6px;
+}
+
+/* Separador estilo cupom. */
+.divider {
+	text-align: center;
+	font-size: 0.9rem;
+}
+
+/* Destaque para total. */
+.total {
+	font-weight: 700;
+	font-size: 1.05rem;
+}
+
+/* QR Code centralizado. */
+.qr {
+	align-items: center;
+	text-align: center;
+}
+
+.qr img {
+	width: 200px;
+	height: 200px;
+}
+
+/* Codigo de barras da NFe. */
+.chave {
+	display: grid;
+	gap: 6px;
+	text-align: center;
+}
+
+.chave img {
+	width: 100%;
+	height: auto;
+}
+
+/* Estilo de impressao para bobina. */
+@media print {
+	body {
+		background: #ffffff;
+		padding: 0;
+	}
+
+	.nota {
+		box-shadow: none;
+		border: none;
+		border-radius: 0;
+		max-width: 300px;
+	}
+}

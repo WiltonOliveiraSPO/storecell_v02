@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+	<head>
+		<!-- Metadados basicos para responsividade e codificacao. -->
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+		<!-- Titulo e favicon da pagina. -->
+		<title>Storecell - Produtos</title>
+		<link rel="icon" type="image/png" href="/img/iphone.png" />
+
+		<!-- Folha de estilos especifica de produtos. -->
+		<link rel="stylesheet" href="/css/produtos.css" />
+	</head>
+	<body>
+		<!-- Barra superior com o menu principal. -->
+		<header class="topbar">
+			<nav class="menu">
+				<a class="menu-item" href="/clientes">👥 Clientes</a>
+				<a class="menu-item" href="/produtos">📦 Produtos</a>
+				<a class="menu-item" href="/vendas">🧾 Vendas</a>
+				<a class="menu-item" href="/ordens">🛠️ Ordem de Serviço</a>
+				<a class="menu-item" href="#">📊 Relatórios</a>
+				<a class="menu-item" href="#">🔎 Consultas</a>
+			</nav>
+		</header>
+
+		<!-- Conteudo principal com formulario. -->
+		<main class="page">
+			<section class="card">
+				<h1>Cadastro de Produtos</h1>
+
+				<!-- Mensagens de retorno do backend. -->
+				<div class="feedback">
+					<p class="success" th:if="${mensagem}" th:text="${mensagem}"></p>
+					<p class="error" th:if="${erro}" th:text="${erro}"></p>
+				</div>
+
+				<!-- Acoes do cadastro: CRUD acima e navegacao abaixo. -->
+				<div class="actions">
+					<div class="crud">
+						<a class="btn secondary" href="/">🏠 Voltar</a>
+						<a class="btn" href="/produtos/novo">➕ Novo</a>
+						<button class="btn" type="submit" form="produto-form">💾 Salvar</button>
+						<form
+							method="post"
+							th:if="${produtoForm.produtoId != null}"
+							th:action="@{/produtos/{id}/excluir(id=${produtoForm.produtoId})}"
+						>
+							<button class="btn danger" type="submit">🗑️ Excluir</button>
+						</form>
+					</div>
+					<div class="nav">
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/produtos(index=0)}"
+						>⏮️ Primeiro</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex <= 0} ? ' disabled' : ''"
+							th:href="@{/produtos(index=${currentIndex - 1})}"
+						>◀️ Anterior</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/produtos(index=${currentIndex + 1})}"
+						>▶️ Próximo</a>
+						<a
+							class="btn secondary"
+							th:classappend="${currentIndex >= lastIndex} ? ' disabled' : ''"
+							th:href="@{/produtos(index=${lastIndex})}"
+						>⏭️ Último</a>
+					</div>
+				</div>
+
+				<!-- Formulario de cadastro/edicao. -->
+				<form class="form" id="produto-form" method="post" action="/produtos">
+					<input type="hidden" name="produtoId" th:value="${produtoForm.produtoId}" />
+
+					<label>
+						<span>Nome</span>
+						<input type="text" name="nome" th:value="${produtoForm.nome}" required />
+					</label>
+
+					<label>
+						<span>Descrição</span>
+						<textarea name="descricao" rows="3" th:text="${produtoForm.descricao}"></textarea>
+					</label>
+
+					<label>
+						<span>Preço de Custo</span>
+						<input type="number" step="0.01" name="precoCusto" th:value="${produtoForm.precoCusto}" required />
+					</label>
+
+					<label>
+						<span>Preço de Venda</span>
+						<input type="number" step="0.01" name="precoVenda" th:value="${produtoForm.precoVenda}" required />
+					</label>
+
+					<label>
+						<span>Quantidade em Estoque</span>
+						<input type="number" name="quantidadeEstoque" th:value="${produtoForm.quantidadeEstoque}" required />
+					</label>
+
+					<label>
+						<span>Código de Barras</span>
+						<input type="text" name="codigoBarras" th:value="${produtoForm.codigoBarras}" />
+					</label>
+				</form>
+			</section>
+		</main>
+	</body>
+</html>

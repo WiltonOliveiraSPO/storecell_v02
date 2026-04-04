@@ -1,0 +1,72 @@
+/* Variaveis de tema para manter o layout claro e consistente. */
+:root {
+	--bg-color: #f7f7f9;
+	--surface-color: #ffffff;
+	--text-color: #1f2933;
+	--accent-color: #2563eb;
+	--shadow-color: rgba(15, 23, 42, 0.08);
+}
+
+/* Reset basico para evitar diferencas entre navegadores. */
+* {
+	box-sizing: border-box;
+	margin: 0;
+	padding: 0;
+}
+
+/* Fundo claro e tipografia base da pagina. */
+body {
+	font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+	background: var(--bg-color);
+	color: var(--text-color);
+	min-height: 100vh;
+	display: flex;
+	flex-direction: column;
+}
+
+/* Barra superior fixa com leve sombra. */
+.topbar {
+	background: var(--surface-color);
+	box-shadow: 0 8px 24px var(--shadow-color);
+	padding: 16px 24px;
+}
+
+/* Menu responsivo com quebra suave em telas menores. */
+.menu {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 16px;
+	align-items: center;
+	justify-content: center;
+}
+
+/* Estilo dos itens de menu com destaque no hover. */
+.menu-item {
+	text-decoration: none;
+	color: var(--text-color);
+	font-weight: 600;
+	padding: 8px 14px;
+	border-radius: 999px;
+	transition: background 0.2s ease, color 0.2s ease;
+}
+
+.menu-item:hover {
+	background: var(--accent-color);
+	color: #ffffff;
+}
+
+/* Area central responsiva para manter a imagem no centro. */
+.content {
+	flex: 1;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	padding: 24px;
+}
+
+/* Imagem central com limite para evitar estouro em telas pequenas. */
+.hero-image {
+	max-width: min(720px, 90vw);
+	width: 100%;
+	height: auto;
+}
